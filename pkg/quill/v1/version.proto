@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package quill.v1;
+
+
+// ── Versioning ────────────────────────────────────────
+
+service VersionService {
+  rpc ListVersions(ListVersionsRequest) returns (ListVersionsResponse);
+  rpc GetVersion(GetVersionRequest) returns (ContentVersion);
+  rpc RestoreVersion(RestoreVersionRequest) returns (ContentEntry);
+}
+
+message ContentVersion {
+  string id = 1;
+  string document_id = 2; // stable ID linking all versions of one doc
+  string locale = 3;
+  int32 version_number = 4;
+  map<string, FieldValue> fields = 5;
+  string created_by = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message ListVersionsRequest {
+  string document_id = 1;
+  string locale = 2; // optional, returns all locales if omitted
+  Pagination pagination = 3;
+}
+
+// ── Localization ──────────────────────────────────────
+
+service LocaleService {
+  rpc ListLocales(ListLocalesRequest) returns (ListLocalesResponse);
+  rpc CreateLocale(CreateLocaleRequest) returns (LocaleDefinition);
+  rpc UpdateLocale(UpdateLocaleRequest) returns (LocaleDefinition);
+  rpc DeleteLocale(DeleteLocaleRequest) returns (google.protobuf.Empty);
+  rpc SetDefaultLocale(SetDefaultLocaleRequest) returns (LocaleDefinition);
+}
+
+message LocaleDefinition {
+  string code = 1; // "en-US", "fr-FR"
+  string display_name = 2;
+  bool is_default = 3;
+  bool is_active = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+// Creating a locale variant of an existing entry
+// lives on ContentService, not LocaleService:
+// rpc CreateLocaleVariant(CreateLocaleVariantRequest) returns (ContentEntry);
+
+message CreateLocaleVariantRequest {
+  string document_id = 1; // the existing doc to branch from
+  string source_locale = 2; // copy fields from this locale as a starting point
+  string target_locale = 3;
+  map<string, FieldValue> fields = 4; // override any fields immediately
+}
+
+// ── Releases / scheduled publishing ───────────────────
+
+service ReleaseService {
+  rpc CreateRelease(CreateReleaseRequest) returns (Release);
+  rpc GetRelease(GetReleaseRequest) returns (Release);
+  rpc ListReleases(ListReleasesRequest) returns (ListReleasesResponse);
+  rpc AddEntries(AddReleaseEntriesRequest) returns (Release);
+  rpc RemoveEntries(RemoveReleaseEntriesRequest) returns (Release);
+  rpc ScheduleRelease(ScheduleReleaseRequest) returns (Release);
+  rpc PublishRelease(PublishReleaseRequest) returns (Release);   // immediate
+  rpc CancelRelease(CancelReleaseRequest) returns (Release);
+}
+
+message Release {
+  string id = 1;
+  string name = 2;
+  repeated ReleaseEntry entries = 3;
+  ReleaseStatus status = 4;
+  google.protobuf.Timestamp scheduled_at = 5; // null = not scheduled
+  google.protobuf.Timestamp published_at = 6; // null = not yet published
+  string created_by = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+message ReleaseEntry {
+  string document_id = 1;
+  string locale = 2; // which locale variant to act on
+  ReleaseAction action = 3;
+}
+
+enum ReleaseAction {
+  RELEASE_ACTION_UNSPECIFIED = 0;
+  PUBLISH = 1;
+  UNPUBLISH = 2;
+}
+
+enum ReleaseStatus {
+  RELEASE_STATUS_UNSPECIFIED = 0;
+  PENDING = 1;
+  SCHEDULED = 2;
+  DONE = 3;
+  FAILED = 4;
+}

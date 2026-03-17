@@ -1,0 +1,125 @@
+// Schema service
+syntax = "proto3";
+
+package quill.v1;
+
+
+// does the schema
+service SchemaService {
+  rpc CreateContentType(CreateContentTypeRequest) returns (ContentTypeDefinition);
+  rpc GetContentType(GetContentTypeRequest) returns (ContentTypeDefinition);
+  rpc ListContentTypes(ListContentTypesRequest) returns (ListContentTypesResponse);
+  rpc UpdateContentType(UpdateContentTypeRequest) returns (ContentTypeDefinition);
+  rpc DeleteContentType(DeleteContentTypeRequest) returns (google.protobuf.Empty);
+}
+message ContentTypeDefinition {
+  string id = 1;
+  string display_name = 2;
+  repeated FieldDef fields = 3;
+  repeated string required_fields = 4;
+  bool is_singleton = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+message FieldDef {
+  string name = 1;
+  FieldType type = 2;
+  bool required = 3;
+  bool localized = 4;
+  string description = 5;
+  FieldValidation validation = 6; // min/max, regex, etc.
+}
+
+message FieldValidation {
+  // shared across types
+  bool required = 1;
+
+  // string / rich text
+  optional int32 min_length = 2;
+  optional int32 max_length = 3;
+  optional string pattern = 4;       // regex
+
+  // number
+  optional double min = 5;
+  optional double max = 6;
+
+  // asset
+  repeated string allowed_mime_types = 7; // ["image/png", "video/mp4"]
+  optional int64 max_file_size_bytes = 8;
+
+  // reference
+  repeated string allowed_content_types = 9; // which types can be referenced
+
+  // any type
+  repeated string allowed_values = 10; // enum-style allowlist
+}
+
+enum FieldType {
+  FIELD_TYPE_UNSPECIFIED = 0;
+  STRING = 1;
+  NUMBER = 2;
+  BOOLEAN = 3;
+  RICH_TEXT = 4;
+  ASSET = 5;
+  REFERENCE = 6; // link to another entry
+  DATE = 7;
+  JSON = 8; // escape hatch for complex shapes
+}
+
+// Content service
+service ContentService {
+  rpc CreateContentEntry(ContentEntry) returns (ContentEntry);
+  rpc GetContentEntry(GetEntryRequest) returns (ContentEntry);
+  rpc ListContentEntries(ListEntriesRequest) returns (ListEntriesResponse);
+  rpc UpdateContentEntry(ContentEntry) returns (ContentEntry);
+  rpc PublishContentEntry(PublishEntryRequest) returns (ContentEntry);
+  rpc UnpublishContentEntry(UnpublishEntryRequest) returns (ContentEntry);
+  rpc DeleteContentEntry(DeleteEntryRequest) returns (google.protobuf.Empty);
+}
+
+message ContentEntry {
+  string id = 1;
+  string content_type_id = 2; // "blog_post"
+  map<string, FieldValue> fields = 3; // "title" -> FieldValue, "body" -> FieldValue
+  EntryStatus status = 4;
+  string locale = 5; // "en-US"
+  string environment_id = 6; // "production", "staging"
+  repeated string tags = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  google.protobuf.Timestamp published_at = 10;
+}
+
+message PublishContentEntryRequest {
+  string document_id = 1;
+  string locale = 2; // optional, publishes all locales if omitted
+}
+
+message UnpublishContentEntryRequest {
+  string document_id = 1;
+  string locale = 2;
+}
+
+message FieldValue {
+  oneof value {
+    string string_val = 1;
+    double number_val = 2;
+    bool bool_val = 3;
+    RichText rich_text_val = 4;
+    AssetRef asset_val = 5;
+    EntryRef ref_val = 6; // reference to another entry
+    int64 date_val = 7; // unix millis
+    string json_val = 8; // serialized JSON string
+    FieldValueList list_val = 9; // repeated values (multi-ref, tag lists)
+  }
+}
+
+message FieldValueList {
+  repeated FieldValue values = 1;
+}
+
+enum EntryStatus {
+  ENTRY_STATUS_UNSPECIFIED = 0;
+  DRAFT = 1;
+  PUBLISHED = 2;
+  ARCHIVED = 3;
+}

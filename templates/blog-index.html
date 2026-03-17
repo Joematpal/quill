@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}} | {{.Site.Title}}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            background: #fafafa;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 0.5em;
+            text-align: center;
+        }
+        
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        
+        h3 {
+            color: #2c3e50;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 40px;
+        }
+        
+        .blog-posts {
+            margin: 30px 0;
+        }
+        
+        .post-item {
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+            background: #f9f9f9;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .post-title {
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+        
+        .post-title a {
+            color: #2c3e50;
+            text-decoration: none;
+        }
+        
+        .post-title a:hover {
+            color: #3498db;
+            text-decoration: underline;
+        }
+        
+        .post-meta {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .post-excerpt {
+            color: #555;
+            line-height: 1.5;
+        }
+        
+        .tags {
+            margin-top: 10px;
+        }
+        
+        .tag {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-right: 5px;
+        }
+        
+        .about-section {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 30px 0;
+        }
+        
+        .footer {
+            border-top: 1px solid #eee;
+            margin-top: 50px;
+            padding-top: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .nav {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .nav a {
+            color: #3498db;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 500;
+        }
+        
+        .nav a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>{{.Site.Title}}</h1>
+            <p class="subtitle">A developer's journey through code, thoughts, and discoveries</p>
+            
+            <nav class="nav">
+                <a href="/">Home</a>
+                <a href="/about.html">About</a>
+                <a href="#posts">Posts</a>
+            </nav>
+        </header>
+        
+        <main>
+            {{.HTML | safeHTML}}
+            
+            <div class="blog-posts" id="posts">
+                <!-- Hardcoded for now - in a real implementation, this would be generated dynamically -->
+                <div class="post-item">
+                    <h3 class="post-title">
+                        <a href="/posts/learning-go.html">Learning Go: My Journey So Far</a>
+                    </h3>
+                    <div class="post-meta">
+                        <strong>Published:</strong> January 25, 2024 • <strong>Author:</strong> John Doe
+                    </div>
+                    <p class="post-excerpt">
+                        After several months of learning Go, I wanted to share my thoughts and experiences. Coming from a JavaScript background, Go felt refreshingly simple...
+                    </p>
+                    <div class="tags">
+                        <span class="tag">go</span>
+                        <span class="tag">programming</span>
+                        <span class="tag">learning</span>
+                    </div>
+                </div>
+                
+                <div class="post-item">
+                    <h3 class="post-title">
+                        <a href="/posts/my-first-post.html">My First Blog Post</a>
+                    </h3>
+                    <div class="post-meta">
+                        <strong>Published:</strong> January 20, 2024 • <strong>Author:</strong> John Doe
+                    </div>
+                    <p class="post-excerpt">
+                        Welcome to my new blog! This is my very first post using the Quill static site generator. Quill is a lightweight static site generator built in Go...
+                    </p>
+                    <div class="tags">
+                        <span class="tag">introduction</span>
+                        <span class="tag">blog</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="footer">
+            <p>© 2024 John's Developer Blog • Built with <strong>Quill</strong></p>
+        </footer>
+    </div>
+</body>
+</html>

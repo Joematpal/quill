@@ -1,0 +1,79 @@
+config: quill.yaml
+log-dest: logs.txt
+log-level: ""
+site:
+    title: John's Developer Blog
+    base_url: https://johndev.blog
+build:
+    content: content/
+    output: dist/
+    static: static/
+    templates: templates/
+publish:
+    git:
+        branch: ""
+        remote: ""
+    sftp:
+        host: ""
+        user: ""
+        path: ""
+        key: ""
+    files:
+        path: ""
+server:
+    host: localhost
+    port: "3000"
+content_types:
+    doc:
+        directory: content/docs/
+        template: docs
+        url_pattern: /docs/{slug}
+        filename_pattern: '{slug}.md'
+        default_metadata:
+            layout: docs
+            order: 1
+            section: ""
+    page:
+        directory: content/pages/
+        template: page
+        url_pattern: /{slug}
+        filename_pattern: '{slug}.md'
+        default_metadata:
+            layout: page
+    post:
+        directory: content/posts/
+        template: post
+        url_pattern: /posts/{slug}
+        filename_pattern: '{date}-{slug}.md'
+        default_metadata:
+            author: John Doe
+            draft: false
+            layout: post
+            tags: []
+    project:
+        directory: content/projects/
+        template: project
+        url_pattern: /projects/{slug}
+        filename_pattern: '{slug}.md'
+        default_metadata:
+            github_url: ""
+            layout: project
+            live_url: ""
+            status: completed
+            tech_stack: []
+    recipe:
+        directory: content/recipe/
+        template: recipe
+        url_pattern: /recipe/{slug}
+        filename_pattern: '{date}-{slug}.md'
+        default_metadata: {}
+    tutorial:
+        directory: content/tutorials/
+        template: tutorial
+        url_pattern: /tutorials/{slug}
+        filename_pattern: '{slug}.md'
+        default_metadata:
+            difficulty: beginner
+            duration: ""
+            layout: tutorial
+            series: ""
